@@ -19,6 +19,7 @@ set(SRC "src")
 add_executable(learnply2
 	${SRC}/camera.cpp ${SRC}/camera.h
 	${SRC}/deformation.cpp ${SRC}/deformation.h
+	${SRC}/shading_mask.cpp ${SRC}/shading_mask.h
 	${SRC}/edge.cpp ${SRC}/edge.h
 	${SRC}/main.cpp
 	${SRC}/mesh.cpp ${SRC}/mesh.h
