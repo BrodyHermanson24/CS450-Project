@@ -8,6 +8,7 @@
 #include "camera.h"
 #include "shader.h"
 #include "deformation.h"
+#include "shading_mask.h"
 
 #include <learnply2_resources.h>
 #include "stb_image.h"
@@ -35,6 +36,8 @@ static bool needs_repaint = false;
 
 static Mesh *mesh = nullptr;
 static Camera camera;
+
+static ShadingMask shading_mask;
 
 static glm::vec2 mouse_pos;
 
@@ -154,6 +157,55 @@ int main(int argc, char *argv[])
 	glfwSetScrollCallback(window, on_scroll);
 
 	mesh = new Mesh(path_to_load);
+
+	shading_mask.initialize(*mesh);
+
+	/*
+	Tests
+	// Test initial highlight and shadow values
+	printf("Initial highlight: %f\n",
+		shading_mask.getHighlight(0));
+	
+	printf("Initial shadow: %f\n",
+		shading_mask.getShadow(0));
+
+	// Test painting a highlight
+	shading_mask.paint(
+		*mesh,
+		0,
+		mesh->radius * 0.2f,
+		0.5f,
+		ShadingMode::Highlight
+	);
+
+	printf("Highlight after painting: %f\n",
+		shading_mask.getHighlight(0));
+
+	// Test painting a shadow
+	shading_mask.paint(
+		*mesh,
+		0,
+		mesh->radius * 0.2f,
+		0.5f,
+		ShadingMode::Shadow
+	);
+
+	printf("Shadow after painting: %f\n",
+		shading_mask.getShadow(0));
+
+	// Test reducing a highligh
+	shading_mask.paint(
+		*mesh,
+		0,
+		mesh->radius * 0.2f,
+		-0.25f,
+		ShadingMode::Highlight
+	);
+
+	printf("Highlight after reducing: %f\n",
+		shading_mask.getHighlight(0));
+
+	*/
 
 	deformation = new Deformation(mesh);
 
