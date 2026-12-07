@@ -8,6 +8,7 @@
 #include "camera.h"
 #include "shader.h"
 #include "deformation.h"
+#include "shading_mask.h"
 
 #include <learnply2_resources.h>
 #include "stb_image.h"
@@ -35,6 +36,8 @@ static bool needs_repaint = false;
 
 static Mesh *mesh = nullptr;
 static Camera camera;
+
+static ShadingMask shading_mask;
 
 static glm::vec2 mouse_pos;
 
@@ -154,6 +157,8 @@ int main(int argc, char *argv[])
 	glfwSetScrollCallback(window, on_scroll);
 
 	mesh = new Mesh(path_to_load);
+
+	shading_mask.initialize(*mesh);
 
 	deformation = new Deformation(mesh);
 
