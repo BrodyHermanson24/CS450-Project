@@ -160,6 +160,49 @@ int main(int argc, char *argv[])
 
 	shading_mask.initialize(*mesh);
 
+	// Test initial highlight and shadow values
+	printf("Initial highlight: %f\n",
+		shading_mask.getHighlight(0));
+
+	printf("Initial shadow: %f\n",
+		shading_mask.getshadow(0));
+
+	// Test painting a highlight
+	shading_mask.paint(
+		*mesh,
+		0,
+		mesh->radius * 0.2f,
+		0.5f,
+		ShadingMode::Highlight
+	);
+
+	printf("Highlight after painting: %f\n",
+		shading_mask.getHighlight(0));
+
+	// Test painting a shadow
+	shading_mask.paint(
+		*mesh,
+		0,
+		mesh->radius * 0.2f,
+		0.5f,
+		ShadingMode::Shadow
+	);
+
+	printf("Shadow after painting: %f\n",
+		shading_mask.getshadow(0));
+
+	// Test reducing a highligh
+	shading_mask.paint(
+		*mesh,
+		0,
+		mesh->radius * 0.2f,
+		-0.25f,
+		shadingMode::Highlight
+	);
+
+	printf("Highlight after reducing: %f\n",
+		shading_mask.getHighlight(0));
+
 	deformation = new Deformation(mesh);
 
 	camera.reset();
