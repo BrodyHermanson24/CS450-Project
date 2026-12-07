@@ -160,10 +160,12 @@ int main(int argc, char *argv[])
 
 	shading_mask.initialize(*mesh);
 
+	/*
+	Tests
 	// Test initial highlight and shadow values
 	printf("Initial highlight: %f\n",
 		shading_mask.getHighlight(0));
-
+	
 	printf("Initial shadow: %f\n",
 		shading_mask.getShadow(0));
 
@@ -202,6 +204,8 @@ int main(int argc, char *argv[])
 
 	printf("Highlight after reducing: %f\n",
 		shading_mask.getHighlight(0));
+
+	*/
 
 	deformation = new Deformation(mesh);
 
