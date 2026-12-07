@@ -17,7 +17,7 @@ class ShadingMask
 public:
 
   // Highlight and shadow masks for each vertex
-  void initialize(cont Mesh& mesh);
+  void initialize(const Mesh& mesh);
 
   // Paint highlight or shadow around selected vertex.
   void paint(
