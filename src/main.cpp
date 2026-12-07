@@ -165,7 +165,7 @@ int main(int argc, char *argv[])
 		shading_mask.getHighlight(0));
 
 	printf("Initial shadow: %f\n",
-		shading_mask.getshadow(0));
+		shading_mask.getShadow(0));
 
 	// Test painting a highlight
 	shading_mask.paint(
@@ -189,7 +189,7 @@ int main(int argc, char *argv[])
 	);
 
 	printf("Shadow after painting: %f\n",
-		shading_mask.getshadow(0));
+		shading_mask.getShadow(0));
 
 	// Test reducing a highligh
 	shading_mask.paint(
@@ -197,7 +197,7 @@ int main(int argc, char *argv[])
 		0,
 		mesh->radius * 0.2f,
 		-0.25f,
-		shadingMode::Highlight
+		ShadingMode::Highlight
 	);
 
 	printf("Highlight after reducing: %f\n",
