@@ -15,6 +15,8 @@ Vertex::Vertex() :
 	position(0.0f),
 	normal(0.0f),
 	texcoord(0.0f, 0.0f),
+	highlight_value(0.0f), // [Allen] Initialize highlight to 0
+	shadow_value(0.0f),    // [Allen] Initialize shadow to 0
 	distance(0.0f),
 	is_free(false),
 	pprime(0.0),
