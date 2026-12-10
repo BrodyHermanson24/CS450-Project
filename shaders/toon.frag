@@ -3,6 +3,10 @@
 varying vec3 vFragPos;
 varying vec3 vNormal;
 
+// Allen's Brush Tool 
+varying vec2 allenBrushMask; 
+// --- 
+
 void main()
 {
     vec3 N = normalize(vNormal);
@@ -24,6 +28,17 @@ void main()
     }
 
     float diffuse = max(dot(N, L), 0.0);
+
+    // Allen's Brush Tool 
+    float highlight = allenBrushMask.x;
+    float shadow = allenBrushMask.y;
+
+    // Shift the actual calculated light level up or down
+    diffuse = diffuse + highlight - shadow;
+
+    // Clamp keeps the math strictly between 0.0 and 1.0 so it doesn't break their bands
+    diffuse = clamp(diffuse, 0.0, 1.0);
+    // ---
 
     // quantize the diffuse lighting into four discrete bands
     float band;
