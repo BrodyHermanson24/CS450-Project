@@ -122,6 +122,24 @@ void ShadingMask::paint(
 
         float change = strength * falloff;
 
+        // Changed made from Allen so highlight and shadow can "subtract" from each other instead of just adding them. 
+        // Update the selected shading mask. 
+        if (mode == ShadingMode::Highlight) 
+        {
+            // Add highlight 
+            highlightMask[i] = std::max(0.0f, std::min(1.0f, highlightMask[i] + change)); 
+            // Erase any existing shadow in this spot 
+            shadowMask[i] = std::max(0.0f, shadowMask[i] - change); 
+        }
+        else if (mode == ShadingMode::Shadow)
+        {
+            // Add shadow 
+            shadowMask[i] = std::max(0.0f, std::min(1.0f, shadowMask[i] + change)); 
+            // Erase any existing highlight in this spot 
+            highlightMask[i] = std::max(0.0f, highlightMask[i] - change); 
+        }
+
+        /*  
         // Update the selected shading mask.
         if (mode == ShadingMode::Highlight)
         {
@@ -137,6 +155,7 @@ void ShadingMask::paint(
                 std::min(1.0f, shadowMask[i] + change)
             );
         }
+        */
     }
 }
 
