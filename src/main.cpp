@@ -533,26 +533,25 @@ static void display()
 	case DISPLAY_TOON: {
 		glDisable(GL_LIGHTING);
 
+		toon_shader->use(); 
+
 		glBegin(GL_TRIANGLES);
 		for (Triangle* t : mesh->triangles)
 		{
 			for (Vertex* v : t->vertices)
 			{
-				float h = shading_mask.getHighlight(v->index);
-				float s = shading_mask.getShadow(v->index);
-				glTexCoord2f(h, s);
-
-				// Allen's Temporary Visual Test
-				// Add highlights as Red, shadows as Dark Gray
-				glColor3f(1.0f - s + h, 1.0f - s, 1.0f - s - h);
+				// Allen's Mask Data 
+				// Passes the brush data to gl_MultiTexCoord0 for the shader 
+				glTexCoord2f(v->highlight_value, v->shadow_value); 
 				// --- 
 
-				glNormal3fv(glm::value_ptr(v->normal)); 
-				glVertex3fv(glm::value_ptr(v->position)); 
+				glNormal3fv(glm::value_ptr(v->normal));
+				glVertex3fv(glm::value_ptr(v->position));
 			}
 		}
-		glEnd(); 
- 
+		glEnd();
+		
+		toon_shader->done(); 
 
 		// [TOON+] draw the expanded back-face shell over the toon surface
 		// front faces are culled so only the outer silhouette of the shell remains
@@ -1005,30 +1004,39 @@ static void on_mouse_motion(GLFWwindow *window, double xpos, double ypos)
 		return;
 	}
 
-	// Allen's Painting Logic 
-	// Check if brush mode is on so we don't accidentally paint while dragging the camera 
-	if (brush_is_active) 
+	// Allen's Painting Logic
+	if (brush_is_active)
 	{
-		glm::vec2 ndc = mouse_to_ndc(new_pos); 
-		Vertex* v = camera.pick_vertex(mesh, ndc); 
+		glm::vec2 ndc = mouse_to_ndc(new_pos);
+		Vertex* v = camera.pick_vertex(mesh, ndc);
 
 		if (v != nullptr)
 		{
+			// Scale the 3D brush radius by the camera's zoom so it feels consistent on screen 
+			float dynamic_radius = my_brush_radius; 
+			
+			if (camera.type() == Camera::ORTHOGRAPHIC) { 
+				dynamic_radius *= camera.orthographic_scale(); 
+			}
+			else {
+				// Standard perspective camera zoom uses target distance 
+				dynamic_radius *= camera.target_distance(); 
+			}
+
 			// Left click draws highlights 
-			if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_1) == GLFW_PRESS)
+			if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_1) == GLFW_PRESS) 
 			{
-				shading_mask.paint(*mesh, v->index, my_brush_radius, my_brush_strength, ShadingMode::Highlight); 
+				shading_mask.paint(*mesh, v->index, dynamic_radius, my_brush_strength, ShadingMode::Highlight); 
 				repaint(); 
 			}
 			// Right click draws shadows 
-			else if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_2) == GLFW_PRESS)
+			else if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_2) == GLFW_PRESS) 
 			{
-				shading_mask.paint(*mesh, v->index, my_brush_radius, my_brush_strength, ShadingMode::Shadow); 
+				shading_mask.paint(*mesh, v->index, dynamic_radius, my_brush_strength, ShadingMode::Shadow); 
 				repaint(); 
 			}
 		}
 
-		// Return early here so the camera doesn't spin while we paint
 		return;
 	}
 	// ---
