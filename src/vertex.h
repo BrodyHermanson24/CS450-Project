@@ -17,6 +17,12 @@ public:
 	glm::vec3 normal;  // Object-space normal
 	glm::vec2 texcoord;  // Texture coordinates
 
+	// Allen's Mask Data 
+	float highlight_value; // Stores 0.0 to 1.0 brush highlight
+	float shadow_value;    // Stores 0.0 to 1.0 brush shadow
+	// --- 
+
+
 	std::vector<Edge *> edges;  // Edges adjacent to this vertex
 	std::vector<Triangle *> triangles;  // Triangles adjacent to this vertex
 
