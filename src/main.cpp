@@ -49,6 +49,12 @@ static ShaderProgram *silhouette_shader = nullptr;
 static ShaderProgram *toon_shader = nullptr; // [TOON] shader program for toon shading
 static ShaderProgram *toon_outline_shader = nullptr; // [TOON] shader program for black outlines
 
+// Allen's Brush Tool Variables
+static bool brush_is_active = false; 
+static float my_brush_radius = 0.15f; 
+static float my_brush_strength = 0.05f; // Small number so the paint blends smoothly 
+// ---
+
 static Vertex *hovered_vertex = nullptr;
 static bool can_select_vertex = false;
 
@@ -503,14 +509,16 @@ static void display()
 		break;
 	}
 	// [TOON] draw the mesh with the custom quantized-lighting shader
+	
+	/*
 	case DISPLAY_TOON: {
 		glDisable(GL_LIGHTING); // Shader handles its own lighting calculations
 		toon_shader->use();
 
 		glBegin(GL_TRIANGLES);
-		for (Triangle *t : mesh->triangles)
+		for (Triangle* t : mesh->triangles)
 		{
-			for (Vertex *v : t->vertices)
+			for (Vertex* v : t->vertices)
 			{
 				glNormal3fv(glm::value_ptr(v->normal));
 				glVertex3fv(glm::value_ptr(v->position));
@@ -519,6 +527,32 @@ static void display()
 		glEnd();
 
 		toon_shader->done();
+	*/
+	
+	// The original toon function is commented out up there. 
+	case DISPLAY_TOON: {
+		glDisable(GL_LIGHTING);
+
+		glBegin(GL_TRIANGLES);
+		for (Triangle* t : mesh->triangles)
+		{
+			for (Vertex* v : t->vertices)
+			{
+				float h = shading_mask.getHighlight(v->index);
+				float s = shading_mask.getShadow(v->index);
+				glTexCoord2f(h, s);
+
+				// Allen's Temporary Visual Test
+				// Add highlights as Red, shadows as Dark Gray
+				glColor3f(1.0f - s + h, 1.0f - s, 1.0f - s - h);
+				// --- 
+
+				glNormal3fv(glm::value_ptr(v->normal)); 
+				glVertex3fv(glm::value_ptr(v->position)); 
+			}
+		}
+		glEnd(); 
+ 
 
 		// [TOON+] draw the expanded back-face shell over the toon surface
 		// front faces are culled so only the outer silhouette of the shell remains
@@ -549,11 +583,18 @@ static void display()
 		glBegin(GL_TRIANGLES);
 		for (Triangle *t : mesh->triangles)
 		{
-			for (Vertex *v : t->vertices)
+			for (Vertex* v : t->vertices)
 			{
-				glm::vec3 color = glm::abs(v->normal);
-				glColor3fv(glm::value_ptr(color));
-				glVertex3fv(glm::value_ptr(v->position));
+				// Allen's Mask Data 
+				// Passing the mask values through the texture coordinates (x and y). 
+				// This is just a easy way to send custom data to the shader in immediate mode. 
+				float h = shading_mask.getHighlight(v->index); 
+				float s = shading_mask.getShadow(v->index); 
+				glTexCoord2f(h, s); 
+				// --- 
+
+				glNormal3fv(glm::value_ptr(v->normal)); 
+				glVertex3fv(glm::value_ptr(v->position)); 
 			}
 		}
 		glEnd();
@@ -854,6 +895,20 @@ static void on_key(GLFWwindow *window, int key, int scancode, int action, int mo
 		{
 			deformation->set_weight_type(deformation->weight_type() == Edge::UniformWeights ? Edge::CordWeights : Edge::UniformWeights);
 		}
+		// Allen's Brush Toggle 
+	case GLFW_KEY_B: 
+		if (action == GLFW_PRESS) 
+		{
+			brush_is_active = !brush_is_active; 
+			if (brush_is_active) {
+				printf("Brush mode is ON! Left click = Highlight, Right click = Shadow.\n"); 
+			}
+			else {
+				printf("Brush mode is OFF.\n"); 
+			}
+		}
+		break;
+		// ---
 	}
 }
 
@@ -949,6 +1004,34 @@ static void on_mouse_motion(GLFWwindow *window, double xpos, double ypos)
 
 		return;
 	}
+
+	// Allen's Painting Logic 
+	// Check if brush mode is on so we don't accidentally paint while dragging the camera 
+	if (brush_is_active) 
+	{
+		glm::vec2 ndc = mouse_to_ndc(new_pos); 
+		Vertex* v = camera.pick_vertex(mesh, ndc); 
+
+		if (v != nullptr)
+		{
+			// Left click draws highlights 
+			if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_1) == GLFW_PRESS)
+			{
+				shading_mask.paint(*mesh, v->index, my_brush_radius, my_brush_strength, ShadingMode::Highlight); 
+				repaint(); 
+			}
+			// Right click draws shadows 
+			else if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_2) == GLFW_PRESS)
+			{
+				shading_mask.paint(*mesh, v->index, my_brush_radius, my_brush_strength, ShadingMode::Shadow); 
+				repaint(); 
+			}
+		}
+
+		// Return early here so the camera doesn't spin while we paint
+		return;
+	}
+	// ---
 
 	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_1) == GLFW_PRESS)
 	{
