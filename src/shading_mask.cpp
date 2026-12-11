@@ -124,20 +124,22 @@ void ShadingMask::paint(
 
         // Changed made from Allen so highlight and shadow can "subtract" from each other instead of just adding them. 
         // Update the selected shading mask. 
-        if (mode == ShadingMode::Highlight) 
+        if (mode == ShadingMode::Highlight)
         {
-            // Add highlight 
-            highlightMask[i] = std::max(0.0f, std::min(1.0f, highlightMask[i] + change)); 
-            // Erase any existing shadow in this spot 
-            shadowMask[i] = std::max(0.0f, shadowMask[i] - change); 
+            highlightMask[i] = std::max(0.0f, std::min(1.0f, highlightMask[i] + change));
+            shadowMask[i] = std::max(0.0f, shadowMask[i] - change);
         }
         else if (mode == ShadingMode::Shadow)
         {
-            // Add shadow 
-            shadowMask[i] = std::max(0.0f, std::min(1.0f, shadowMask[i] + change)); 
-            // Erase any existing highlight in this spot 
-            highlightMask[i] = std::max(0.0f, highlightMask[i] - change); 
+            shadowMask[i] = std::max(0.0f, std::min(1.0f, shadowMask[i] + change));
+            highlightMask[i] = std::max(0.0f, highlightMask[i] - change);
         }
+
+        // Allen's Mask Integration
+        // Push the final values straight to the Vertex object
+        mesh.vertices[i]->highlight_value = highlightMask[i];
+        mesh.vertices[i]->shadow_value = shadowMask[i];
+        // ---
 
         /*  
         // Update the selected shading mask.
